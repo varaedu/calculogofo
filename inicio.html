@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora Rentabilidad — Speedy's Delivery</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+:root{
+  --bg:#f4f6f9;--white:#ffffff;--border:#dde2e8;--text:#1a1d23;--muted:#6b7280;--muted2:#9ca3af;
+  --green:#16a34a;--green-bg:#f0fdf4;--green-b:#bbf7d0;
+  --red:#dc2626;--red-bg:#fef2f2;--red-b:#fecaca;
+  --orange:#ea580c;--orange-bg:#fff7ed;--orange-b:#fed7aa;
+  --yellow:#b45309;--yellow-bg:#fffbeb;--yellow-b:#fde68a;
+  --blue:#1d4ed8;--blue-bg:#eff6ff;--blue-b:#bfdbfe;
+  --purple:#6d28d9;--purple-bg:#f5f3ff;--purple-b:#ddd6fe;
+  --teal:#0f766e;--teal-bg:#f0fdfa;--teal-b:#99f6e4;
+  --shadow:0 1px 3px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.05);
+  --shadow-md:0 4px 6px rgba(0,0,0,.06),0 2px 4px rgba(0,0,0,.05);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;min-height:100vh;padding:18px 14px 48px;}
+.mono{font-family:'JetBrains Mono',monospace;}
+
+/* LAYOUT */
+.wrap{max-width:1020px;margin:0 auto;display:flex;flex-direction:column;gap:12px;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+.g6{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;}
+.full{grid-column:1/-1;}
+
+/* CARDS */
+.card{background:var(--white);border:1px solid var(--border);border-radius:12px;padding:16px;box-shadow:var(--shadow);}
+.card-title{font-size:10px;font-weight:700;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:12px;}
+
+/* HEADER */
+.header{text-align:center;padding:4px 0 8px;}
+.header h1{font-size:clamp(17px,3.5vw,24px);font-weight:800;letter-spacing:-.4px;}
+.header h1 span{color:var(--blue);}
+.header p{font-size:10px;color:var(--muted);margin-top:4px;font-family:'JetBrains Mono',monospace;letter-spacing:.8px;}
+.badge{display:inline-flex;align-items:center;gap:5px;background:var(--blue-bg);border:1px solid var(--blue-b);
+  color:var(--blue);border-radius:20px;font-size:10px;font-weight:600;padding:3px 12px;margin-bottom:8px;}
+
+/* TOGGLE ESTRUCTURA */
+.struct-toggle{display:grid;grid-template-columns:1fr 1fr;border-radius:10px;overflow:hidden;border:1px solid var(--border);}
+.stbtn{padding:12px 8px;background:#f9fafb;color:var(--muted);font-family:'Inter',sans-serif;
+  font-size:12px;font-weight:700;cursor:pointer;border:none;text-align:center;transition:all .2s;line-height:1.35;}
+.stbtn small{font-size:9px;font-weight:400;display:block;margin-top:2px;opacity:.7;font-family:'JetBrains Mono',monospace;}
+.stbtn.on-sp{background:var(--orange-bg);color:var(--orange);border-bottom:3px solid var(--orange);}
+.stbtn.on-sc{background:var(--purple-bg);color:var(--purple);border-bottom:3px solid var(--purple);}
+
+/* MODE TABS */
+.mode-tabs{display:flex;gap:0;border-radius:10px;overflow:hidden;border:1px solid var(--border);}
+.mtab{flex:1;padding:11px 8px;background:#f9fafb;color:var(--muted);border:none;cursor:pointer;
+  font-family:'Inter',sans-serif;font-size:11px;font-weight:700;text-align:center;transition:all .2s;line-height:1.3;border-right:1px solid var(--border);}
+.mtab:last-child{border-right:none;}
+.mtab.on{background:var(--blue-bg);color:var(--blue);border-bottom:3px solid var(--blue);}
+.mtab small{font-size:9px;font-weight:400;display:block;margin-top:1px;opacity:.75;font-family:'JetBrains Mono',monospace;}
+
+/* SLIDERS */
+.slider-block{margin-bottom:4px;}
+.slider-header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;}
+.slider-title{font-size:11px;font-weight:600;color:var(--muted);}
+.slider-val{font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:700;color:var(--blue);}
+.slider-unit{font-size:10px;color:var(--muted);margin-left:2px;}
+input[type=range]{-webkit-appearance:none;width:100%;height:5px;border-radius:3px;background:var(--border);outline:none;cursor:pointer;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;
+  background:var(--blue);box-shadow:0 0 0 3px var(--blue-bg),0 2px 4px rgba(29,78,216,.3);cursor:pointer;transition:transform .1s;}
+input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.15);}
+.slider-labels{display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:8px;color:var(--muted2);margin-top:4px;}
+
+/* DÍAS */
+.day-row{display:flex;gap:6px;}
+.dbtn{width:42px;height:42px;border-radius:8px;border:1.5px solid var(--border);background:#f9fafb;
+  color:var(--muted);font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:600;cursor:pointer;transition:all .2s;}
+.dbtn.on{border-color:var(--green);color:var(--green);background:var(--green-bg);}
+
+/* PARÁMETROS AJUSTABLES BODEGAS */
+.param-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;}
+.param-box{background:#f9fafb;border:1px solid var(--border);border-radius:8px;padding:10px 12px;}
+.param-label{font-size:9px;font-weight:700;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;}
+.param-val{font-family:'JetBrains Mono',monospace;font-size:16px;font-weight:700;color:var(--blue);text-align:center;margin-bottom:4px;}
+
+/* MÉTRICAS */
+.metric{text-align:center;padding:12px 8px;background:#f9fafb;border:1px solid var(--border);border-radius:10px;}
+.metric-val{font-size:clamp(20px,3.5vw,30px);font-weight:800;font-variant-numeric:tabular-nums;line-height:1;}
+.metric-lbl{font-size:9px;font-weight:600;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-top:4px;}
+.metric-sub{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--muted2);margin-top:2px;}
+
+/* OPS CARDS */
+.ops-card{background:#f9fafb;border:1px solid var(--border);border-radius:9px;padding:10px 8px;text-align:center;}
+.ops-val{font-size:17px;font-weight:800;font-variant-numeric:tabular-nums;}
+.ops-lbl{font-size:9px;font-weight:600;color:var(--muted);letter-spacing:.8px;text-transform:uppercase;margin-top:3px;line-height:1.3;}
+.ops-note{font-family:'JetBrains Mono',monospace;font-size:8px;color:var(--muted2);margin-top:2px;}
+
+/* DESGLOSE */
+.brow{display:flex;justify-content:space-between;align-items:center;padding:8px 11px;
+  border-radius:7px;background:#f9fafb;border:1px solid var(--border);gap:8px;}
+.brow.income{background:var(--green-bg);border-color:var(--green-b);}
+.brow.variable{background:var(--orange-bg);border-color:var(--orange-b);}
+.brow.scorp{background:var(--purple-bg);border-color:var(--purple-b);}
+.brow.subtot{background:var(--yellow-bg);border-color:var(--yellow-b);}
+.brow.netrow{background:var(--blue-bg);border-color:var(--blue-b);}
+.brow.saving{background:var(--green-bg);border-color:var(--green-b);}
+.br-l{font-size:11px;font-weight:600;display:flex;align-items:center;gap:6px;flex:1;flex-wrap:wrap;}
+.dot{width:5px;height:5px;border-radius:50%;flex-shrink:0;}
+.br-note{font-family:'JetBrains Mono',monospace;font-size:8px;color:var(--muted);margin-left:2px;}
+.br-v{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;white-space:nowrap;}
+.br-v.pos{color:var(--green);}
+.br-v.neg{color:var(--red);}
+.br-v.var{color:var(--orange);}
+.br-v.pur{color:var(--purple);}
+.br-v.net{color:var(--blue);font-size:14px;font-weight:800;}
+.br-v.sav{color:var(--green);font-size:13px;font-weight:700;}
+.sec-lbl{font-size:9px;font-weight:700;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;
+  padding:5px 0 3px;border-top:1px solid var(--border);margin-top:2px;}
+.breakdown{display:flex;flex-direction:column;gap:5px;}
+
+/* SEMÁFORO */
+.sema{display:flex;align-items:flex-start;gap:12px;padding:13px;border-radius:10px;border:1px solid var(--border);background:#f9fafb;transition:all .3s;}
+.sema-icon{font-size:28px;flex-shrink:0;line-height:1;}
+.sema-title{font-size:14px;font-weight:700;line-height:1.2;}
+.sema-desc{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--muted);margin-top:4px;line-height:1.5;}
+
+/* PROGRESS */
+.pg-header{display:flex;justify-content:space-between;font-size:10px;font-weight:600;color:var(--muted);margin-bottom:4px;margin-top:10px;}
+.pg-bar{height:6px;background:var(--border);border-radius:3px;overflow:hidden;}
+.pg-fill{height:100%;border-radius:3px;transition:width .3s ease,background .3s;}
+
+/* COMPARACIÓN */
+.cmp-col{border:2px solid var(--border);border-radius:12px;padding:14px;text-align:center;}
+.cmp-col.sp{border-color:var(--orange-b);background:var(--orange-bg);}
+.cmp-col.sc{border-color:var(--purple-b);background:var(--purple-bg);}
+.cmp-lbl{font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:8px;}
+.cmp-val{font-size:clamp(20px,3.5vw,28px);font-weight:800;font-variant-numeric:tabular-nums;}
+.cmp-sub{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);margin-top:3px;}
+.winner{display:inline-block;background:var(--purple);color:#fff;font-size:9px;font-weight:700;border-radius:4px;padding:2px 8px;margin-top:5px;}
+
+/* SAVING BANNER */
+.save-banner{background:linear-gradient(135deg,var(--purple-bg),var(--green-bg));
+  border:1px solid var(--purple-b);border-radius:10px;padding:12px 16px;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;}
+.save-banner-txt{font-size:11px;font-weight:700;}
+.save-banner-sub{font-family:'JetBrains Mono',monospace;font-size:8px;color:var(--muted);display:block;margin-top:2px;}
+.save-banner-val{font-size:26px;font-weight:800;color:var(--green);font-variant-numeric:tabular-nums;white-space:nowrap;}
+
+/* METAS */
+.goal-card{background:#f9fafb;border:2px solid var(--border);border-radius:10px;padding:12px 8px;text-align:center;transition:all .3s;}
+.goal-card.reached{background:var(--green-bg);border-color:var(--green-b);}
+.goal-card.impossible{background:var(--red-bg);border-color:var(--red-b);}
+.goal-val{font-weight:800;font-variant-numeric:tabular-nums;line-height:1.2;transition:all .2s;}
+.goal-lbl{font-size:9px;font-weight:600;color:var(--muted);letter-spacing:.8px;margin-top:5px;line-height:1.4;}
+
+/* ALERTAS */
+.alert{display:flex;align-items:flex-start;gap:8px;padding:9px 12px;border-radius:8px;
+  font-family:'JetBrains Mono',monospace;font-size:10px;line-height:1.5;}
+.alert.red{background:var(--red-bg);border:1px solid var(--red-b);color:var(--red);}
+.alert.orange{background:var(--orange-bg);border:1px solid var(--orange-b);color:var(--orange);}
+.alert.green{background:var(--green-bg);border:1px solid var(--green-b);color:var(--green);}
+.alert.blue{background:var(--blue-bg);border:1px solid var(--blue-b);color:var(--blue);}
+.alert.teal{background:var(--teal-bg);border:1px solid var(--teal-b);color:var(--teal);}
+
+/* FACT BOX */
+.fact{background:var(--blue-bg);border:1px solid var(--blue-b);border-radius:8px;padding:9px 12px;
+  font-size:10px;font-weight:600;color:var(--blue);line-height:1.6;}
+.fact span{font-weight:400;color:var(--muted);}
+
+/* MAX BANNER */
+.max-banner{border-radius:8px;padding:9px 14px;font-family:'JetBrains Mono',monospace;font-size:10px;text-align:center;font-weight:600;margin-top:8px;}
+
+/* MODE INDICATOR */
+.mode-badge{display:inline-flex;align-items:center;gap:4px;border-radius:6px;padding:3px 9px;
+  font-size:10px;font-weight:700;font-family:'JetBrains Mono',monospace;}
+
+@media(max-width:620px){
+  .g2,.g3,.g4{grid-template-columns:1fr 1fr;}
+  .full{grid-column:1/-1;}
+  .g6{grid-template-columns:repeat(3,1fr);}
+  .param-grid{grid-template-columns:1fr 1fr;}
+}
+@media(max-width:380px){
+  .g4{grid-template-columns:1fr 1fr;}
+  .g6{grid-template-columns:repeat(2,1fr);}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- HEADER -->
+<div class="header">
+  <div class="badge">🚚 GOFO Express · Speedy's Delivery Inc. · Miami FL</div>
+  <h1>Calculadora de <span>Rentabilidad Real</span></h1>
+  <p>Mazda CX-90 PHEV 2024 · APR 18.35% Santander · Costos variables reales</p>
+</div>
+
+<!-- FACT BOX -->
+<div class="fact">
+  🔋 CX-90 PHEV: <b>18 mi eléctricas reales</b> en urbano (Edmunds long-term) · <b>22 MPG</b> modo híbrido ciudad ·
+  📉 Depreciación KBB: <b>$0.30/milla</b> (perdió 44% en 2 años) · Mant: <b>$0.09/milla</b>
+  <span>· Peajes Palmetto: $3.50/día · Traslado base: 42 millas/día</span>
+</div>
+
+<!-- ESTRUCTURA -->
+<div class="card">
+  <div class="card-title">⚖️ Estructura legal y fiscal</div>
+  <div class="struct-toggle">
+    <button class="stbtn on-sp" data-struct="sp">😟 Sole Proprietor / 1099
+      <small>Sin LLC · SE Tax 15.3% completo · Sin protección patrimonial</small></button>
+    <button class="stbtn" data-struct="sc">🏛️ LLC + S-Corp Election
+      <small>Óptimo · SE Tax solo sobre salario $2K/mes · Protección patrimonial</small></button>
+  </div>
+</div>
+
+<!-- MODO ENTREGA -->
+<div class="card">
+  <div class="card-title">📦 Tipo de entrega</div>
+  <div class="mode-tabs">
+    <button class="mtab on" data-mode="residential">🏠 Solo Residencial
+      <small>$1.30/pkg · hasta 400/día</small></button>
+    <button class="mtab" data-mode="mixed">🔀 Mixto
+      <small>~$0.99/pkg · hasta 600/día</small></button>
+    <button class="mtab" data-mode="warehouse">🏭 Solo Bodegas
+      <small>$0.25/pkg · hasta 800/día</small></button>
+  </div>
+  <!-- ALERTA MODO -->
+  <div id="modeAlert" style="margin-top:10px;display:none;"></div>
+</div>
+
+<!-- CONTROLES PRINCIPALES -->
+<div class="card">
+  <div class="g2" style="gap:20px;align-items:start;">
+    <!-- PAQUETES -->
+    <div>
+      <div class="slider-block">
+        <div class="slider-header">
+          <span class="slider-title">📦 Paquetes por día</span>
+          <span><span class="slider-val" id="pkgDisplay">210</span><span class="slider-unit" id="pkgUnit">pkgs</span></span>
+        </div>
+        <input type="range" id="pkgSlider" min="50" max="400" value="210" step="5">
+        <div class="slider-labels" id="pkgLabels">
+          <span>50</span><span>100</span><span>150</span><span>200</span><span>250</span><span>300</span><span>350</span><span>400</span>
+        </div>
+      </div>
+      <div id="beNote" style="text-align:center;font-family:'JetBrains Mono',monospace;font-size:10px;margin-top:8px;font-weight:600;"></div>
+
+      <!-- PARÁMETROS AJUSTABLES BODEGAS -->
+      <div id="warehouseParams" style="display:none;margin-top:12px;">
+        <div class="card-title" style="margin-bottom:8px;">⚙️ Ajusta parámetros de bodega</div>
+        <div class="param-grid">
+          <div class="param-box">
+            <div class="param-label">Min/bodega (espera)</div>
+            <div class="param-val" id="whMinDisplay">10 min</div>
+            <input type="range" id="whMinSlider" min="5" max="45" value="10" step="5">
+            <div class="slider-labels"><span>5</span><span>15</span><span>25</span><span>35</span><span>45</span></div>
+          </div>
+          <div class="param-box">
+            <div class="param-label">Pkgs por bodega</div>
+            <div class="param-val" id="whPkgsDisplay">80 pkgs</div>
+            <input type="range" id="whPkgsSlider" min="10" max="200" value="80" step="10">
+            <div class="slider-labels"><span>10</span><span>50</span><span>100</span><span>150</span><span>200</span></div>
+          </div>
+          <div class="param-box">
+            <div class="param-label">Millas entre bodegas</div>
+            <div class="param-val" id="whMiDisplay">2.0 mi</div>
+            <input type="range" id="whMiSlider" min="0.5" max="10" value="2" step="0.5">
+            <div class="slider-labels"><span>0.5</span><span>2</span><span>5</span><span>7</span><span>10</span></div>
+          </div>
+          <div class="param-box" style="background:var(--teal-bg);border-color:var(--teal-b);">
+            <div class="param-label" style="color:var(--teal);">Nº bodegas estimado</div>
+            <div class="param-val" id="whStopsCalc" style="color:var(--teal);">— stops</div>
+            <div style="font-family:'JetBrains Mono',monospace;font-size:8px;color:var(--muted);margin-top:4px;">calculado automático</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HORAS Y DÍAS -->
+    <div>
+      <div class="slider-block">
+        <div class="slider-header">
+          <span class="slider-title">🕐 Horas totales / día</span>
+          <span><span class="slider-val" id="hoursDisplay">12</span><span class="slider-unit">h</span></span>
+        </div>
+        <input type="range" id="hoursSlider" min="8" max="14" value="12" step="0.5">
+        <div class="slider-labels"><span>8h</span><span>9h</span><span>10h</span><span>11h</span><span>12h</span><span>13h</span><span>14h</span></div>
+        <div id="hoursNote" style="font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--blue);margin-top:5px;"></div>
+      </div>
+
+      <div style="margin-top:14px;">
+        <div class="card-title" style="margin-bottom:8px;">🗓️ Días por semana</div>
+        <div class="day-row">
+          <button class="dbtn" data-d="4">4</button>
+          <button class="dbtn on" data-d="5">5</button>
+          <button class="dbtn" data-d="6">6</button>
+          <button class="dbtn" data-d="7">7</button>
+        </div>
+      </div>
+
+      <!-- MODO ACTUAL BADGE -->
+      <div style="margin-top:14px;">
+        <div class="card-title" style="margin-bottom:6px;">📊 Modo activo</div>
+        <div id="modeBadge"></div>
+        <div id="modeStats" style="font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--muted);margin-top:5px;line-height:1.6;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- OPERATIVOS -->
+<div class="card">
+  <div class="card-title">🚗 Métricas operativas del día</div>
+  <div class="g6">
+    <div class="ops-card">
+      <div class="ops-val" id="opsMiles" style="color:var(--blue)">—</div>
+      <div class="ops-lbl">Millas<br>totales</div>
+      <div class="ops-note" id="opsMiNote"></div>
+    </div>
+    <div class="ops-card">
+      <div class="ops-val" id="opsGas" style="color:var(--orange)">—</div>
+      <div class="ops-lbl">Millas en<br>gasolina</div>
+      <div class="ops-note">tras batería</div>
+    </div>
+    <div class="ops-card">
+      <div class="ops-val" id="opsFuel" style="color:var(--orange)">—</div>
+      <div class="ops-lbl">Gasto<br>combustible</div>
+      <div class="ops-note" id="opsFuelNote"></div>
+    </div>
+    <div class="ops-card">
+      <div class="ops-val" id="opsStops" style="color:var(--teal)">—</div>
+      <div class="ops-lbl">Paradas<br>del día</div>
+      <div class="ops-note" id="opsStopsNote"></div>
+    </div>
+    <div class="ops-card">
+      <div class="ops-val" id="opsWear" style="color:var(--red)">—</div>
+      <div class="ops-lbl">Desgaste<br>vehículo</div>
+      <div class="ops-note">mant+depr</div>
+    </div>
+    <div class="ops-card">
+      <div class="ops-val" id="opsCostMi" style="color:var(--muted)">—</div>
+      <div class="ops-lbl">Costo<br>por milla</div>
+      <div class="ops-note">todos variables</div>
+    </div>
+  </div>
+</div>
+
+<!-- DESGLOSE + RESULTADOS -->
+<div class="g2">
+
+  <!-- DESGLOSE MENSUAL -->
+  <div class="card">
+    <div class="card-title">📋 Desglose mensual</div>
+    <div class="breakdown">
+      <div class="brow income">
+        <span class="br-l"><span class="dot" style="background:var(--green)"></span>Ingreso bruto GOFO</span>
+        <span class="br-v pos" id="bGross">—</span>
+      </div>
+      <div class="sec-lbl">FIJOS MENSUALES</div>
+      <div class="brow"><span class="br-l"><span class="dot" style="background:var(--red)"></span>Cuota Mazda · Santander 18.35%</span><span class="br-v neg">-$867</span></div>
+      <div class="brow"><span class="br-l"><span class="dot" style="background:var(--red)"></span>Seguro comercial</span><span class="br-v neg">-$272</span></div>
+      <div class="brow"><span class="br-l"><span class="dot" style="background:var(--red)"></span>Teléfono / app</span><span class="br-v neg">-$70</span></div>
+      <div class="brow"><span class="br-l"><span class="dot" style="background:var(--red)"></span>Contabilidad</span><span class="br-v neg" id="bAcct">-$100</span></div>
+      <div class="sec-lbl">VARIABLES (escalan con millas y volumen)</div>
+      <div class="brow variable"><span class="br-l"><span class="dot" style="background:var(--orange)"></span>Combustible PHEV<span class="br-note" id="fuelNote"></span></span><span class="br-v var" id="bFuel">—</span></div>
+      <div class="brow variable"><span class="br-l"><span class="dot" style="background:var(--orange)"></span>Peajes/Tolls<span class="br-note" id="tollNote"></span></span><span class="br-v var" id="bTolls">—</span></div>
+      <div class="brow variable"><span class="br-l"><span class="dot" style="background:var(--orange)"></span>Mantenimiento<span class="br-note" id="maintNote"></span></span><span class="br-v var" id="bMaint">—</span></div>
+      <div class="brow variable"><span class="br-l"><span class="dot" style="background:var(--red)"></span>Depreciación KBB<span class="br-note" id="deprNote"></span></span><span class="br-v neg" id="bDepr">—</span></div>
+      <div class="brow subtot"><span class="br-l" style="color:var(--yellow);font-size:10px;">EBITDA</span><span class="br-v" style="font-weight:700" id="bEbitda">—</span></div>
+      <div class="sec-lbl" id="taxLabel">IMPUESTOS — SOLE PROPRIETOR</div>
+      <div id="taxSection"></div>
+      <div class="brow netrow"><span class="br-l" style="color:var(--blue);font-size:12px;font-weight:700;">💰 UTILIDAD NETA MENSUAL</span><span class="br-v net" id="bNet">—</span></div>
+      <div class="brow saving" id="savingRow" style="display:none;"><span class="br-l" style="color:var(--green);font-size:11px;">✅ Ahorro vs Sole Proprietor</span><span class="br-v sav" id="bSaving"></span></div>
+    </div>
+  </div>
+
+  <!-- RESULTADOS -->
+  <div style="display:flex;flex-direction:column;gap:10px;">
+
+    <!-- NETO -->
+    <div class="card">
+      <div class="card-title">🎯 Lo que te queda</div>
+      <div class="g2" style="gap:8px;">
+        <div class="metric"><div class="metric-val" id="netMo">—</div><div class="metric-lbl">Mensual</div></div>
+        <div class="metric"><div class="metric-val" id="netHr">—</div><div class="metric-lbl">Por hora</div><div class="metric-sub" id="hrNote"></div></div>
+        <div class="metric"><div class="metric-val" id="netDay">—</div><div class="metric-lbl">Por día</div></div>
+        <div class="metric"><div class="metric-val" id="netPkg">—</div><div class="metric-lbl">Por paquete</div></div>
+        <div class="metric full"><div class="metric-val" id="netYr">—</div><div class="metric-lbl">Anual neto</div></div>
+      </div>
+    </div>
+
+    <!-- SEMÁFORO -->
+    <div class="card">
+      <div class="card-title">⚡ Diagnóstico</div>
+      <div class="sema" id="sema">
+        <div class="sema-icon" id="semaIcon">🟡</div>
+        <div><div class="sema-title" id="semaTitle">—</div><div class="sema-desc" id="semaDesc">—</div></div>
+      </div>
+      <div class="pg-header"><span>Break-even</span><span id="beLabel" class="mono">—</span></div>
+      <div class="pg-bar"><div class="pg-fill" id="pBe" style="width:0%"></div></div>
+      <div class="pg-header"><span>Meta $15/hr</span><span id="g15Label" class="mono">—</span></div>
+      <div class="pg-bar"><div class="pg-fill" id="pG15" style="width:0%;background:var(--yellow)"></div></div>
+      <div class="pg-header"><span>Meta $20/hr</span><span id="g20Label" class="mono">—</span></div>
+      <div class="pg-bar"><div class="pg-fill" id="pG20" style="width:0%;background:var(--orange)"></div></div>
+      <div id="alertBox" style="margin-top:10px;display:none;"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- COMPARACIÓN SP vs SC -->
+<div class="card">
+  <div class="card-title">⚡ Comparación Sole Proprietor vs LLC+S-Corp — mismo volumen y modo</div>
+  <div class="g2" style="gap:10px;">
+    <div class="cmp-col sp">
+      <div class="cmp-lbl" style="color:var(--orange)">😟 Sole Proprietor</div>
+      <div class="cmp-val" style="color:var(--orange)" id="cSpNet">—</div>
+      <div class="cmp-sub">neto mensual</div>
+      <div class="cmp-sub" id="cSpHr" style="margin-top:4px;font-size:11px;font-weight:600;">—/hr</div>
+      <div class="cmp-sub" id="cSpYr">—/año</div>
+    </div>
+    <div class="cmp-col sc">
+      <div class="cmp-lbl" style="color:var(--purple)">🏛️ LLC + S-Corp</div>
+      <div class="cmp-val" style="color:var(--purple)" id="cScNet">—</div>
+      <div class="cmp-sub">neto mensual</div>
+      <div class="cmp-sub" id="cScHr" style="margin-top:4px;font-size:11px;font-weight:600;">—/hr</div>
+      <div class="cmp-sub" id="cScYr">—/año</div>
+      <div class="winner">ÓPTIMO ✓</div>
+    </div>
+  </div>
+  <div class="save-banner">
+    <div class="save-banner-txt">Ahorro anual con LLC + S-Corp
+      <span class="save-banner-sub">SE Tax solo sobre salario $2,000/mes · Distribución libre de FICA</span>
+    </div>
+    <div class="save-banner-val" id="annualSaving">—</div>
+  </div>
+</div>
+
+<!-- METAS -->
+<div class="card">
+  <div class="card-title" id="goalsTitle">🎯 Paquetes mínimos para cada meta de rentabilidad</div>
+  <div class="g4" style="gap:10px;">
+    <div class="goal-card" id="gc0"><div class="goal-val" id="g0" style="color:var(--green)">—</div><div class="goal-lbl">Break-even<br>no perder</div></div>
+    <div class="goal-card" id="gc15"><div class="goal-val" id="g15">—</div><div class="goal-lbl">$15/hr<br>neta</div></div>
+    <div class="goal-card" id="gc20"><div class="goal-val" id="g20">—</div><div class="goal-lbl">$20/hr<br>neta</div></div>
+    <div class="goal-card" id="gc25"><div class="goal-val" id="g25">—</div><div class="goal-lbl">$25/hr<br>neta</div></div>
+  </div>
+  <div id="maxNote" class="max-banner" style="display:none;"></div>
+  <div id="whyNote" style="display:none;margin-top:8px;"></div>
+  <div style="margin-top:8px;font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--muted);text-align:center;">
+    * Estructura: <span id="structNote">SP</span> · Modo: <span id="modeNote">Residencial</span>
+  </div>
+</div>
+
+<div style="text-align:center;font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--muted2);">
+  KBB depreciation data · Edmunds long-term PHEV · Santander 18.35% APR · Miami-Dade FL Jun 2026
+</div>
+
+</div><!-- /wrap -->
+
+<script>
+// ─── CONSTANTES REALES ────────────────────────────────────────────────────
+const GAS   = 3.13;
+const EV_MI = 18;       // rango eléctrico urbano real (Edmunds ajustado stop-and-go)
+const MPG   = 22;       // MPG ciudad híbrido real
+const DPR   = 0.30;     // depreciación/milla KBB validado
+const MNT   = 0.09;     // mantenimiento/milla
+const BASE_MI = 42;     // traslado fijo diario
+const TOLL  = 3.50;     // peajes/día
+
+// Residencial Hialeah (zona muy densa)
+const RES_MI  = 0.35;   // millas/parada
+const RES_MIN = 2.2;    // min/parada (experto)
+const RES_MAX_PKG = 400;
+
+// Bodegas (defaults ajustables)
+let WH_MIN_STOP = 10;   // min/bodega
+let WH_PKG_STOP = 80;   // pkgs/bodega
+let WH_MI_STOP  = 2.0;  // millas entre bodegas
+const WH_MAX_PKG = 800;
+
+// Mixto 60% res / 40% wh
+const MIX_MAX_PKG = 600;
+
+const FIXED = { loan:867.27, ins:272, phone:70 };
+const ACCT  = { sp:100, sc:200 };
+const WPM   = 4.33; // semanas/mes
+const RATES = { residential:1.30, mixed:.60*1.30+.40*.25, warehouse:.25 };
+const SE=0.153, FED=0.12, SC_SAL=2000, PR=0.0765;
+
+// ─── ESTADO ───────────────────────────────────────────────────────────────
+let struct='sp', mode='residential', days=5, hours=12;
+
+// ─── OPS ──────────────────────────────────────────────────────────────────
+function ops(pkgs, mode){
+  let miZone, minRoute, stops;
+  if(mode==='residential'){
+    stops    = pkgs;
+    miZone   = pkgs * RES_MI;
+    minRoute = pkgs * RES_MIN;
+  } else if(mode==='warehouse'){
+    stops    = Math.ceil(pkgs / WH_PKG_STOP);
+    miZone   = stops * WH_MI_STOP;
+    minRoute = stops * WH_MIN_STOP;
+  } else { // mixed
+    const rp=pkgs*.6, wp=pkgs*.4;
+    const ws=Math.ceil(wp/WH_PKG_STOP);
+    stops    = rp + ws;
+    miZone   = rp*RES_MI + ws*WH_MI_STOP;
+    minRoute = rp*RES_MIN + ws*WH_MIN_STOP;
+  }
+  const totalMi = BASE_MI + miZone;
+  const gasMi   = Math.max(0, totalMi - EV_MI);
+  const fuel    = (gasMi/MPG)*GAS;
+  const wear    = totalMi*MNT;
+  const depr    = totalMi*DPR;
+  const costMi  = totalMi>0 ? (fuel+TOLL+wear+depr)/totalMi : 0;
+  const pkgHr   = minRoute>0 ? pkgs/(minRoute/60) : 0;
+  return { totalMi, miZone, gasMi, fuel, wear, depr, costMi, stops, pkgHr };
+}
+
+// ─── FINANCIERO ───────────────────────────────────────────────────────────
+function fin(pkgs, days, mode, struct, hours){
+  const o   = ops(pkgs, mode);
+  const dpm = days * WPM;
+  const ac  = ACCT[struct];
+  const gr  = pkgs * RATES[mode] * dpm;
+  const fixMo = FIXED.loan+FIXED.ins+FIXED.phone+ac;
+  const vFuel = o.fuel*dpm, vToll=TOLL*dpm, vWear=o.wear*dpm, vDepr=o.depr*dpm;
+  const totVar= vFuel+vToll+vWear+vDepr;
+  const totCost=fixMo+totVar;
+  const ebit  = gr-totCost;
+  let se=0,fed=0,ep=0,ee=0,net=0;
+  if(struct==='sp'){
+    se=Math.max(0,ebit*SE); fed=Math.max(0,(ebit-se)*FED); net=ebit-se-fed;
+  } else {
+    ep=SC_SAL*PR; ee=SC_SAL*PR;
+    const dist=ebit-SC_SAL-ep;
+    const inc=SC_SAL+Math.max(0,dist);
+    fed=Math.max(0,inc*FED); net=ebit-ep-ee-fed;
+  }
+  const totHoMo=hours*dpm;
+  const netHr=totHoMo>0?net/totHoMo:0;
+  return {o,dpm,gr,fixMo,ac,vFuel,vToll,vWear,vDepr,totVar,totCost,ebit,se,fed,ep,ee,net,netHr,
+          netDay:net/dpm, netPkg:pkgs>0?(net/dpm)/pkgs:0};
+}
+
+// ─── BÚSQUEDA ─────────────────────────────────────────────────────────────
+function maxPkg(mode){ return mode==='residential'?RES_MAX_PKG:mode==='warehouse'?WH_MAX_PKG:MIX_MAX_PKG; }
+
+function findPkgs(days,mode,struct,hours,target){
+  const mx=maxPkg(mode);
+  const mr=fin(mx,days,mode,struct,hours);
+  if(mr.netHr<target) return 999;
+  for(let p=50;p<=mx;p+=5){
+    const r=fin(p,days,mode,struct,hours);
+    if(r.netHr>=target){ return p; }
+  }
+  return 999;
+}
+
+// ─── FORMATO ──────────────────────────────────────────────────────────────
+const $=(n,d=0)=>{if(n===null||n===undefined)return'—';const a=Math.abs(n);const s=a>=1000?Math.round(a).toLocaleString('en-US'):a.toFixed(d);return(n<0?'-$':'$')+s;};
+const $a=(n)=>'$'+Math.round(Math.abs(n)).toLocaleString('en-US');
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const el=id=>document.getElementById(id);
+const st=(id,t)=>{const e=el(id);if(e)e.textContent=t;};
+const sc_=(id,c)=>{const e=el(id);if(e)e.style.color=c;};
+const netCol=v=>v>=25?'var(--green)':v>=18?'var(--teal)':v>=12?'var(--yellow)':v>=0?'var(--orange)':'var(--red)';
+
+// ─── UPDATE ───────────────────────────────────────────────────────────────
+function update(){
+  const pkgs=parseInt(el('pkgSlider').value);
+  const mx=maxPkg(mode);
+
+  // Slider config
+  st('pkgDisplay', pkgs);
+  el('pkgSlider').max = mx;
+
+  // WH params display
+  const whStops=Math.ceil(pkgs/WH_PKG_STOP);
+  st('whMinDisplay', WH_MIN_STOP+' min');
+  st('whPkgsDisplay', WH_PKG_STOP+' pkgs');
+  st('whMiDisplay', WH_MI_STOP.toFixed(1)+' mi');
+  st('whStopsCalc', whStops+' bodegas');
+  el('warehouseParams').style.display = mode==='warehouse'?'block':'none';
+
+  // Labels slider dinámicos
+  const lblEl=el('pkgLabels');
+  if(lblEl){
+    const step=Math.round(mx/7/5)*5;
+    let lbls=[];
+    for(let i=0;i<=7;i++) lbls.push(Math.min(50+i*step,mx));
+    lblEl.innerHTML=lbls.map(v=>`<span>${v}</span>`).join('');
+  }
+
+  // Mode badge
+  const modeColors={residential:['var(--blue)','var(--blue-bg)'],mixed:['var(--teal)','var(--teal-bg)'],warehouse:['var(--orange)','var(--orange-bg)']};
+  const modeNames={residential:'🏠 Residencial $1.30/pkg',mixed:'🔀 Mixto $0.99/pkg',warehouse:'🏭 Bodegas $0.25/pkg'};
+  const mc=modeColors[mode];
+  const mb=el('modeBadge');
+  if(mb) mb.innerHTML=`<span class="mode-badge" style="color:${mc[0]};background:${mc[1]};border:1px solid ${mc[0]}40;">${modeNames[mode]}</span>`;
+
+  const r  = fin(pkgs,days,mode,struct,hours);
+  const sp = fin(pkgs,days,mode,'sp',hours);
+  const sc2= fin(pkgs,days,mode,'sc',hours);
+
+  // Mode stats
+  const ms=el('modeStats');
+  if(ms) ms.innerHTML=`${r.o.stops.toFixed(0)} paradas · ${r.o.pkgHr.toFixed(1)} pkgs/hr en ruta · ${r.o.totalMi.toFixed(1)} mi/día`;
+
+  // Alerta modo bodegas
+  const ma=el('modeAlert');
+  if(mode==='warehouse'){
+    ma.style.display='block';
+    ma.innerHTML=`<div class="alert teal">💡 Bodegas: ${whStops} paradas con ${WH_PKG_STOP} pkgs/bodega · ${WH_MIN_STOP} min de espera · ${WH_MI_STOP} mi entre bodegas. Ajusta los sliders arriba si conoces tus parámetros reales.</div>`;
+  } else { ma.style.display='none'; }
+
+  // ── OPERATIVOS ──
+  st('opsMiles',  r.o.totalMi.toFixed(1)+' mi');
+  st('opsMiNote', `${BASE_MI}mi base + ${r.o.miZone.toFixed(0)}mi ruta`);
+  st('opsGas',    r.o.gasMi.toFixed(1)+' mi');
+  st('opsFuel',   $(r.o.fuel,2));
+  st('opsFuelNote',`${(r.o.gasMi/MPG).toFixed(2)}gal×$${GAS}`);
+  st('opsStops',  r.o.stops.toFixed(0));
+  st('opsStopsNote', mode==='residential'?'1 pkg/parada':mode==='warehouse'?`~${WH_PKG_STOP}/bodegas`:'mixto');
+  st('opsWear',   $(r.o.wear+r.o.depr,2));
+  st('opsCostMi', $(r.o.costMi,2)+'/mi');
+
+  // ── DESGLOSE ──
+  st('bGross', '+'+$a(r.gr));
+  st('bAcct',  '-'+$a(r.ac));
+  st('fuelNote',`(${r.o.gasMi.toFixed(0)}mi/${MPG}mpg×$${GAS}×${r.dpm.toFixed(0)}d)`);
+  st('tollNote',`($3.50/d×${r.dpm.toFixed(0)}d)`);
+  st('maintNote',`($0.09/mi×${(r.o.totalMi*r.dpm).toFixed(0)}mi/mes)`);
+  st('deprNote',`($0.30/mi KBB×${(r.o.totalMi*r.dpm).toFixed(0)}mi/mes)`);
+  st('bFuel',  '-'+$a(r.vFuel));
+  st('bTolls', '-'+$a(r.vToll));
+  st('bMaint', '-'+$a(r.vWear));
+  st('bDepr',  '-'+$a(r.vDepr));
+  const eEl=el('bEbitda');
+  if(eEl){eEl.textContent=$(r.ebit);eEl.style.color=r.ebit>=0?'var(--yellow)':'var(--red)';}
+
+  // Impuestos
+  const tl=el('taxLabel'), ts=el('taxSection');
+  if(struct==='sp'){
+    tl.textContent='IMPUESTOS — SOLE PROPRIETOR';
+    ts.innerHTML=`<div class="brow"><span class="br-l"><span class="dot" style="background:var(--red)"></span>Self-Employment Tax 15.3%</span><span class="br-v neg">${r.se>0?'-'+$a(r.se):'$0'}</span></div>
+    <div class="brow"><span class="br-l"><span class="dot" style="background:var(--red)"></span>Federal Income Tax ~12%</span><span class="br-v neg">${r.fed>0?'-'+$a(r.fed):'$0'}</span></div>`;
+  } else {
+    tl.textContent='IMPUESTOS — LLC + S-CORP';
+    const dist=r.ebit-SC_SAL-r.ep;
+    ts.innerHTML=`<div class="brow scorp"><span class="br-l"><span class="dot" style="background:var(--purple)"></span>Salario W-2 a ti mismo</span><span class="br-v pur">-${$a(SC_SAL)}</span></div>
+    <div class="brow scorp"><span class="br-l"><span class="dot" style="background:var(--purple)"></span>Employer Payroll 7.65%</span><span class="br-v pur">-${$a(r.ep)}</span></div>
+    <div class="brow scorp"><span class="br-l"><span class="dot" style="background:var(--purple)"></span>Employee Payroll 7.65%</span><span class="br-v pur">-${$a(r.ee)}</span></div>
+    <div class="brow scorp"><span class="br-l"><span class="dot" style="background:var(--purple)"></span>Federal Income Tax ~12%</span><span class="br-v pur">-${$a(r.fed)}</span></div>
+    <div class="brow" style="background:var(--purple-bg);border-color:var(--purple-b)"><span class="br-l" style="font-size:10px;color:var(--muted)">💡 Distribución libre de SE Tax</span><span class="br-v pur">${dist>0?'+'+$a(dist):'$0'}</span></div>`;
+  }
+
+  // Net row
+  const ne=el('bNet'); if(ne){ne.textContent=$(r.net);ne.style.color=r.net>=0?'var(--blue)':'var(--red)';}
+  const sv=el('savingRow');
+  const saving=sc2.net-sp.net;
+  if(struct==='sc'&&saving>0){sv.style.display='flex';st('bSaving','+'+$a(saving)+'/mes vs SP');}
+  else sv.style.display='none';
+
+  // Resumen neto
+  const nc=netCol(r.netHr);
+  el('netMo').textContent=$(r.net); el('netMo').style.color=r.net>=0?'var(--blue)':'var(--red)';
+  el('netHr').textContent=$(r.netHr)+'/hr'; el('netHr').style.color=nc;
+  el('netDay').textContent=$(r.netDay); el('netDay').style.color=r.netDay>=0?'var(--blue)':'var(--red)';
+  el('netPkg').textContent=$(r.netPkg,2); el('netPkg').style.color=r.netPkg>=0?'var(--green)':'var(--red)';
+  el('netYr').textContent=$(r.net*12); el('netYr').style.color=r.net>=0?'var(--blue)':'var(--red)';
+  st('hrNote',`(${hours}h/día · ${days}d/sem)`);
+
+  // Break-even
+  const bePkgs=findPkgs(days,mode,struct,hours,0.01);
+  const beN=el('beNote');
+  if(beN){
+    if(bePkgs>=999){beN.textContent='🔴 No alcanza break-even en este rango';beN.style.color='var(--red)';}
+    else if(pkgs>=bePkgs){beN.textContent=`✅ Superaste el break-even de ${bePkgs} pkgs`;beN.style.color='var(--green)';}
+    else{beN.textContent=`⚠️ Necesitas ${bePkgs} pkgs para no perder dinero (faltan ${bePkgs-pkgs})`;beN.style.color='var(--orange)';}
+  }
+
+  // Semáforo
+  const sm=el('sema'),si=el('semaIcon'),stl=el('semaTitle'),sd=el('semaDesc');
+  const sl=struct==='sc'?'LLC+S-Corp':'Sole Prop';
+  const modeShort={residential:'Residencial',mixed:'Mixto',warehouse:'Bodegas'};
+  if(r.netHr<0){
+    si.textContent='🔴';stl.textContent='Perdiendo dinero';
+    sd.textContent=`Déficit ${$a(r.net)}/mes · ${sl} · ${modeShort[mode]}`;
+    sm.style.cssText='background:var(--red-bg);border:1px solid var(--red-b);';
+  } else if(r.netHr<10){
+    si.textContent='🟠';stl.textContent='Rentabilidad muy baja';
+    sd.textContent=`${$(r.netHr)}/hr · Menos que empleado Amazon ($19-22/hr) · ${sl} · ${modeShort[mode]}`;
+    sm.style.cssText='background:var(--orange-bg);border:1px solid var(--orange-b);';
+  } else if(r.netHr<18){
+    si.textContent='🟡';stl.textContent='Rentabilidad marginal';
+    sd.textContent=`${$(r.netHr)}/hr · Viable pero ajustado · ${sl} · ${modeShort[mode]}`;
+    sm.style.cssText='background:var(--yellow-bg);border:1px solid var(--yellow-b);';
+  } else if(r.netHr<28){
+    si.textContent='🟢';stl.textContent='Buen negocio';
+    sd.textContent=`${$(r.netHr)}/hr · Rentabilidad sólida · ${sl} · ${modeShort[mode]}`;
+    sm.style.cssText='background:var(--green-bg);border:1px solid var(--green-b);';
+  } else {
+    si.textContent='🏆';stl.textContent='Excelente rentabilidad';
+    sd.textContent=`${$(r.netHr)}/hr · Negocio escalable · ${sl} · ${modeShort[mode]}`;
+    sm.style.cssText='background:var(--blue-bg);border:1px solid var(--blue-b);';
+  }
+
+  // Progress bars
+  const pBe=el('pBe');
+  const bePct=bePkgs<999?clamp((pkgs/bePkgs)*100,0,100):pkgs>mx*.5?60:20;
+  if(pBe){pBe.style.width=bePct+'%';pBe.style.background=bePct>=100?'var(--green)':'var(--red)';}
+  st('beLabel',bePkgs<999?bePkgs+' pkgs':'>'+mx);
+
+  const g15=findPkgs(days,mode,struct,hours,15);
+  const g20=findPkgs(days,mode,struct,hours,20);
+  const g25=findPkgs(days,mode,struct,hours,25);
+  const pG15=el('pG15'); if(pG15)pG15.style.width=(g15<999?clamp((pkgs/g15)*100,0,100):0)+'%';
+  st('g15Label',g15<999?g15+' pkgs':'>'+mx);
+  const pG20=el('pG20'); if(pG20)pG20.style.width=(g20<999?clamp((pkgs/g20)*100,0,100):0)+'%';
+  st('g20Label',g20<999?g20+' pkgs':'>'+mx);
+
+  // Comparación
+  const spC=sp.net>=0?'var(--orange)':'var(--red)';
+  const scC=sc2.net>=0?'var(--purple)':'var(--red)';
+  el('cSpNet').textContent=$(sp.net); el('cSpNet').style.color=spC;
+  st('cSpHr',$(sp.netHr)+'/hr'); st('cSpYr',$(sp.net*12)+'/año');
+  el('cScNet').textContent=$(sc2.net); el('cScNet').style.color=scC;
+  st('cScHr',$(sc2.netHr)+'/hr'); st('cScYr',$(sc2.net*12)+'/año');
+  const annSav=(sc2.net-sp.net)*12;
+  st('annualSaving',annSav>0?'+'+$a(annSav)+'/año':'$0');
+
+  // Metas
+  const maxR=fin(mx,days,mode,struct,hours);
+  const maxHr=maxR.netHr;
+
+  function setGoal(valId,cardId,goalPkgs,curPkgs){
+    const ve=el(valId),ce=el(cardId); if(!ve)return;
+    ce.className='goal-card';
+    if(goalPkgs<999){
+      ve.textContent=goalPkgs+' pkgs'; ve.style.fontSize='14px';
+      if(curPkgs>=goalPkgs){ce.classList.add('reached');ve.style.color='var(--green)';}
+      else ve.style.color='var(--text)';
+    } else {
+      ce.classList.add('impossible');
+      ve.textContent='🚫'; ve.style.fontSize='24px'; ve.style.color='var(--red)';
+    }
+  }
+
+  // g0 break-even
+  const g0e=el('g0'),g0c=el('gc0');
+  if(g0e&&g0c){
+    g0c.className='goal-card';
+    if(bePkgs<999){g0e.textContent=bePkgs+' pkgs';g0e.style.fontSize='14px';g0e.style.color='var(--green)';if(pkgs>=bePkgs)g0c.classList.add('reached');}
+    else{g0c.classList.add('impossible');g0e.textContent='🚫';g0e.style.fontSize='24px';g0e.style.color='var(--red)';}
+  }
+  setGoal('g15','gc15',g15,pkgs);
+  setGoal('g20','gc20',g20,pkgs);
+  setGoal('g25','gc25',g25,pkgs);
+
+  // Max banner
+  const mn=el('maxNote');
+  if(mn){
+    mn.style.display='block';
+    mn.textContent=`🔺 Máximo con ${mx} pkgs (${days}d/sem · ${hours}h/día): ${$(maxHr)}/hr · ${$(maxR.net)}/mes · ${$(maxR.net*12)}/año`;
+    const c=maxHr>=20?['var(--yellow)','var(--yellow-bg)','var(--yellow-b)']:maxHr>=12?['var(--orange)','var(--orange-bg)','var(--orange-b)']:['var(--red)','var(--red-bg)','var(--red-b)'];
+    mn.style.color=c[0]; mn.style.background=c[1]; mn.style.borderColor=c[2]; mn.style.border='1px solid '+c[2];
+  }
+
+  // Por qué inalcanzable
+  const unr=[15,20,25].filter(t=>findPkgs(days,mode,struct,hours,t)>=999);
+  const wn=el('whyNote');
+  if(wn){
+    if(unr.length>0&&mode!=='warehouse'){
+      wn.style.display='block';
+      wn.innerHTML=`<div class="alert orange">💡 $${unr.join('/$')}/hr inalcanzables solo aumentando paquetes: más pkgs = más horas + más millas + más costos. Para llegar ahí: tarifa mayor, un ayudante, o segunda ruta.</div>`;
+    } else wn.style.display='none';
+  }
+
+  st('structNote', struct==='sc'?'LLC+S-Corp':'Sole Proprietor');
+  st('modeNote', {residential:'Residencial',mixed:'Mixto',warehouse:'Bodegas'}[mode]);
+}
+
+// ─── EVENTOS ──────────────────────────────────────────────────────────────
+el('pkgSlider').addEventListener('input', update);
+
+el('hoursSlider').addEventListener('input',function(){
+  hours=parseFloat(this.value);
+  st('hoursDisplay',hours);
+  // Nota horas
+  const r=fin(parseInt(el('pkgSlider').value),days,mode,struct,hours);
+  st('hoursNote',`${r.o.pkgHr.toFixed(1)} pkgs/hr en ruta · ${(r.o.stops*(mode==='warehouse'?WH_MIN_STOP:RES_MIN)/60).toFixed(1)}h estimadas`);
+  update();
+});
+
+// Bodega params
+['whMinSlider','whPkgsSlider','whMiSlider'].forEach(id=>{
+  const e=el(id); if(!e)return;
+  e.addEventListener('input',function(){
+    if(id==='whMinSlider')  WH_MIN_STOP=parseFloat(this.value);
+    if(id==='whPkgsSlider') WH_PKG_STOP=parseFloat(this.value);
+    if(id==='whMiSlider')   WH_MI_STOP=parseFloat(this.value);
+    update();
+  });
+});
+
+document.querySelectorAll('.stbtn').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.querySelectorAll('.stbtn').forEach(x=>x.className='stbtn');
+    struct=b.dataset.struct;
+    b.classList.add('on-'+struct);
+    update();
+  });
+});
+
+document.querySelectorAll('.mtab').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.querySelectorAll('.mtab').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on'); mode=b.dataset.mode;
+    // Ajustar slider al máximo del modo
+    const mx=maxPkg(mode);
+    const sl=el('pkgSlider');
+    sl.max=mx;
+    if(parseInt(sl.value)>mx) sl.value=mx;
+    update();
+  });
+});
+
+document.querySelectorAll('.dbtn').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.querySelectorAll('.dbtn').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on'); days=parseInt(b.dataset.d); update();
+  });
+});
+
+update();
+</script>
+</body>
+</html>
